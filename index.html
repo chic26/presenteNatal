@@ -160,13 +160,19 @@
       margin: 12px 0 8px; position: relative; z-index: 2;
     }
     .photo-item {
-      aspect-ratio: 1; background: #fff; border-radius: 8px; border: 2px solid #e8dcc8;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      aspect-ratio: 1; min-width: 0; overflow: hidden;
+      background: #fff; border-radius: 8px; border: 2px solid #e8dcc8;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      padding: 5px; gap: 4px;
       box-shadow: 0 3px 10px rgba(0,0,0,0.08);
     }
-    .photo-item span { font-size: 30px; line-height: 1; }
+    .photo-item img {
+      display: block; width: 100%; height: calc(100% - 19px);
+      min-height: 0; object-fit: cover; border-radius: 5px;
+    }
     .photo-item .photo-label {
-      font-size: 10px; font-weight: 600; color: var(--red); margin-top: 4px;
+      flex: 0 0 14px; line-height: 14px;
+      font-size: 10px; font-weight: 600; color: var(--red); margin: 0;
     }
     .close-btn {
       position: absolute; top: 10px; right: 10px; width: 32px; height: 32px;
@@ -732,7 +738,7 @@
     /* Cartas em português */
     const cards = {
       1: '<div class="card-seal">❤️</div><div class="card-title">"O melhor presente<br>de Natal é<br><em>o Nascimento de Jesus Cristo.</em>"</div><div class="card-body">Família Gambarra, obrigado por encher a minha<br>vida de luz e magia.</div><div class="card-footer">Feliz Natal!</div><div style="font-size:20px;margin-top:8px">🍬</div>',
-      2: '<div class="card-seal">💌</div><div class="card-subtitle">Nosso Natal juntos</div><div class="card-title" style="font-size:17px;margin-bottom:8px">Momentos que guardo<br>no coração</div><div class="photo-grid"><div class="photo-item"><span>🍪</span><div class="photo-label">Doces</div></div><div class="photo-item"><span>🎄</span><div class="photo-label">Feliz Natal</div></div><div class="photo-item"><span>⭐</span><div class="photo-label">Magia</div></div><div class="photo-item"><span>🎅</span><div class="photo-label">Juntos</div></div></div><div class="card-body" style="margin-top:8px;font-size:13px">Cada instante com você é<br>o melhor presente.</div><div class="card-footer" style="font-size:22px">Eu te amo 💕</div>'
+      2: '<div class="card-seal">💌</div><div class="card-subtitle">Nosso Natal juntos</div><div class="card-title" style="font-size:17px;margin-bottom:8px">Momentos que guardo<br>no coração</div><div class="photo-grid"><div class="photo-item"><img src="fotos/familia1.jpeg" alt="Nossa família"><div class="photo-label">Família</div></div><div class="photo-item"><img src="fotos/familia2.jpeg" alt="Nossa família reunida"><div class="photo-label">Família</div></div><div class="photo-item"><img src="fotos/filhos.jpeg" alt="Nossos filhos"><div class="photo-label">Filhos</div></div><div class="photo-item"><img src="fotos/nessa.jpeg" alt="Momento especial"><div class="photo-label">Nessa</div></div></div><div class="card-body" style="margin-top:8px;font-size:13px">Cada instante com você é<br>o melhor presente.</div><div class="card-footer" style="font-size:22px">Eu te amo 💕</div>' 
     };
     const overlay = document.getElementById('overlay');
     const cardInner = document.getElementById('cardInner');
