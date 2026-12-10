@@ -1,4 +1,4 @@
-<<<<<<< - HEAD
+<<<<<<< HEAD
 # 🎄 Surpresa de Natal — Para você
 
 Presente interativo em **um único HTML**, otimizado para celular e WhatsApp.
@@ -44,4 +44,5 @@ Feito com Three.js + Web Audio API · textos em português.
 =======
 # presenteNatal
 Feito em 2026 para presentear a minha família.
->>>>>>> c3a35da5e691c213b0bfd4c1c450daab9ee4bbe7
+c3a35da5e691c213b0bfd4c1c450daab9ee4bbe7
+>>>>>>> origin/main
