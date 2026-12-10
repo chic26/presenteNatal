@@ -1,3 +1,4 @@
+<<<<<<< - HEAD
 # 🎄 Surpresa de Natal — Para você
 
 Presente interativo em **um único HTML**, otimizado para celular e WhatsApp.
@@ -40,3 +41,7 @@ Envie o arquivo `index.html` como documento. A pessoa baixa e abre no Chrome/Saf
 No `index.html`, procure o objeto `cards` e edite as strings das cartas 1 e 2.
 
 Feito com Three.js + Web Audio API · textos em português.
+=======
+# presenteNatal
+Feito em 2026 para presentear a minha família.
+>>>>>>> c3a35da5e691c213b0bfd4c1c450daab9ee4bbe7
