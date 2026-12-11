@@ -1,7 +1,7 @@
 /**
  * GiftBox.js
  * Caixa de presente 3D interativa com tampa articulada, laço dourado,
- * etiqueta "Eu te amo" e um anel luminoso pulsante no chão apontando
+ * etiqueta "Nessinha, eu te amo" e um anel luminoso pulsante no chão apontando
  * claramente onde o usuário deve clicar/tocar.
  */
 export class GiftBox {
@@ -62,35 +62,55 @@ export class GiftBox {
     inner.position.y = 1;
     this.boxBody.add(inner);
 
-    // Etiqueta frontal "Eu te amo"
+    // Etiqueta frontal romântica: "Nessinha, eu te amo"
     const labelCanvas = document.createElement('canvas');
-    labelCanvas.width = 256;
-    labelCanvas.height = 128;
+    labelCanvas.width = 512;
+    labelCanvas.height = 256;
     const ctx = labelCanvas.getContext('2d');
-    ctx.fillStyle = 'rgba(255, 252, 245, 0.96)';
+
+    ctx.fillStyle = 'rgba(255, 251, 244, 0.97)';
     if (ctx.roundRect) {
-      ctx.roundRect(16, 28, 224, 72, 12);
+      ctx.roundRect(22, 46, 468, 164, 24);
       ctx.fill();
     } else {
-      ctx.fillRect(16, 28, 224, 72);
+      ctx.fillRect(22, 46, 468, 164);
     }
+
     ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 7;
     if (ctx.roundRect) {
-      ctx.roundRect(16, 28, 224, 72, 12);
+      ctx.roundRect(22, 46, 468, 164, 24);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(196, 30, 58, 0.28)';
+      ctx.lineWidth = 2.5;
+      ctx.roundRect(34, 58, 444, 140, 16);
       ctx.stroke();
     }
-    ctx.fillStyle = '#3a1c14';
-    ctx.font = 'bold 26px Georgia, serif';
+
+    // Pequeno detalhe de coração dourado/carmim acima do nome
+    ctx.fillStyle = '#c41e3a';
+    ctx.font = '24px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Eu te amo', 128, 73);
+    ctx.fillText('♥', 256, 94);
+
+    // Texto principal ajustado com nitidez
+    ctx.fillStyle = '#3a1518';
+    const labelText = 'Nessinha, eu te amo';
+    let fontSize = 42;
+    ctx.font = `italic bold ${fontSize}px Georgia, "Playfair Display", serif`;
+    while (ctx.measureText(labelText).width > 420 && fontSize > 26) {
+      fontSize -= 2;
+      ctx.font = `italic bold ${fontSize}px Georgia, "Playfair Display", serif`;
+    }
+    ctx.fillText(labelText, 256, 152);
 
     const tex = new THREE.CanvasTexture(labelCanvas);
+    tex.anisotropy = 4;
     const tagPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(40, 20),
+      new THREE.PlaneGeometry(44, 22),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true })
     );
-    tagPlane.position.set(0, 8, this.BOX_D / 2 + 0.8);
+    tagPlane.position.set(0, 8, this.BOX_D / 2 + 0.85);
     this.boxBody.add(tagPlane);
 
     this.group.add(this.boxBody);
