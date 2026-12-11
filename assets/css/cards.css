@@ -1,0 +1,387 @@
+/* ==========================================================================
+   cards.css — Envelopes com setas animadas, cartões e grade das 4 fotos
+   ========================================================================== */
+.envelopes {
+  position: fixed;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%) translateY(26px);
+  display: flex;
+  gap: 24px;
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease 0.45s, transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) 0.45s;
+}
+
+.envelopes.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.envelope-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.envelope-pointer {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-light);
+  background: rgba(15, 10, 20, 0.75);
+  padding: 2px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 215, 110, 0.4);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  animation: bouncePointer 1.3s ease-in-out infinite;
+}
+
+.envelope-wrap.opened .envelope-pointer {
+  opacity: 0.45;
+  animation: none;
+}
+
+@keyframes bouncePointer {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.envelope {
+  width: 72px;
+  height: 52px;
+  background: linear-gradient(145deg, #a61c1c, #5c0f0f);
+  border-radius: 6px;
+  position: relative;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 16px rgba(212, 175, 55, 0.3);
+  border: 1.5px solid rgba(245, 215, 110, 0.65);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.envelope:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .envelope:hover {
+    transform: translateY(-8px) scale(1.08);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65), 0 0 24px rgba(245, 215, 110, 0.55);
+  }
+}
+
+.envelope::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background:
+    linear-gradient(to bottom right, transparent 48%, #6b1515 50%, transparent 52%),
+    linear-gradient(to bottom left, transparent 48%, #6b1515 50%, transparent 52%);
+  background-size: 50% 100%, 50% 100%;
+  background-position: left, right;
+  background-repeat: no-repeat;
+  border-radius: 5px 5px 0 0;
+}
+
+.envelope-seal {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(circle at 30% 30%, #f5d76e, #d4af37);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5c3a00;
+  font-weight: 700;
+}
+
+/* Modal das Cartas */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 20, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card {
+  width: 100%;
+  max-width: 350px;
+  background: linear-gradient(165deg, #1a0a0f, #2d0f18 40%, #1a0a0f);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 55, 0.3);
+  transform: scale(0.9) translateY(20px);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.35s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.overlay.active .card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.card-inner {
+  background: linear-gradient(180deg, var(--cream-paper), var(--cream-paper-alt));
+  border-radius: 8px;
+  padding: 26px 20px 22px;
+  position: relative;
+  border: 2px solid rgba(180, 140, 60, 0.35);
+  text-align: center;
+}
+
+.card-inner::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(180, 140, 60, 0.22);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.card-seal {
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle at 35% 30%, #e63946, #a31628);
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(163, 22, 40, 0.45);
+  border: 2px solid rgba(212, 175, 55, 0.55);
+  position: relative;
+  z-index: 2;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink-dark);
+  line-height: 1.35;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.card-title em {
+  font-style: italic;
+  color: var(--red-dark);
+}
+
+.card-body {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--ink-body);
+  line-height: 1.55;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.card-footer {
+  font-family: var(--font-script);
+  font-size: 26px;
+  color: var(--red);
+  position: relative;
+  z-index: 2;
+}
+
+.card-subtitle {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: #7a5c45;
+  font-style: italic;
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Grade das 4 fotos da família — com proteção para rostos e cabeças */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.photo-item {
+  aspect-ratio: 4 / 5;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 8px;
+  border: 2px solid #e8dcc8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 5px;
+  gap: 4px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  cursor: zoom-in;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.photo-item:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 16px rgba(196, 30, 58, 0.2);
+}
+
+.photo-item img {
+  display: block;
+  width: 100%;
+  height: calc(100% - 19px);
+  min-height: 0;
+  object-fit: cover;
+  object-position: center 15%;
+  border-radius: 5px;
+}
+
+/* Visualização ampliada da foto inteira (sem nenhum corte) */
+.photo-zoom-box {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 6px;
+  position: relative;
+  z-index: 3;
+}
+
+.photo-zoom-box.active {
+  display: flex;
+}
+
+.photo-zoom-box img {
+  width: 100%;
+  max-height: 56vh;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+  border-radius: 8px;
+  border: 2px solid #e8dcc8;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+}
+
+.photo-zoom-back {
+  border: 1px solid rgba(196, 30, 58, 0.35);
+  background: rgba(196, 30, 58, 0.08);
+  color: var(--red-dark);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.photo-item .photo-label {
+  flex: 0 0 14px;
+  line-height: 14px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--red);
+  margin: 0;
+}
+
+.photo-fallback {
+  width: 100%;
+  height: calc(100% - 19px);
+  border-radius: 5px;
+  background: linear-gradient(135deg, #f3e7d3, #e6d3b3);
+  color: #7a5c45;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  transition: background 0.2s;
+}
+
+.close-btn:hover {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.final-message {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(20, 10, 15, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 12px 22px;
+  border-radius: 40px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.95);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  z-index: 30;
+  text-align: center;
+  white-space: nowrap;
+  max-width: 92vw;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+
+.final-message.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

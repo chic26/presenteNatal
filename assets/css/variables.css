@@ -1,0 +1,18 @@
+/* ==========================================================================
+   variables.css — Tokens visuais, cores natalinas e tipografia
+   ========================================================================== */
+:root {
+  --bg-night: #040b16;
+  --red: #c41e3a;
+  --red-dark: #8b0000;
+  --gold: #d4af37;
+  --gold-light: #f5d76e;
+  --cream-paper: #fdf8f0;
+  --cream-paper-alt: #f8f0e3;
+  --ink-dark: #2c1810;
+  --ink-body: #4a3528;
+
+  --font-script: 'Great Vibes', cursive;
+  --font-serif: 'Playfair Display', serif;
+  --font-sans: 'Poppins', sans-serif;
+}
