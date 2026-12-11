@@ -3,17 +3,17 @@
  * Classe principal que integra todos os módulos WebGL 3D, interatividade de clique
  * (Raycaster), áudio MP3 e interface da Família Gambarra.
  */
-import { SceneManager } from './SceneManager.js?v=20261211-bloom';
-import { AudioController } from './AudioController.js?v=20261211-bloom';
-import { UIController } from '../ui/UIController.js?v=20261211-bloom';
-import { StarOfBethlehem } from '../entities/StarOfBethlehem.js?v=20261211-bloom';
-import { NativityScene } from '../entities/NativityScene.js?v=20261211-bloom';
-import { ChristmasTree } from '../entities/ChristmasTree.js?v=20261211-bloom';
-import { GiftBox } from '../entities/GiftBox.js?v=20261211-bloom';
-import { RoseBouquet } from '../entities/RoseBouquet.js?v=20261211-bloom';
-import { GardenFlowers } from '../entities/GardenFlowers.js?v=20261211-bloom';
-import { SnowSystem } from '../entities/SnowSystem.js?v=20261211-bloom';
-import { ParticleBurst } from '../entities/ParticleBurst.js?v=20261211-bloom';
+import { SceneManager } from './SceneManager.js?v=20261211-realtree';
+import { AudioController } from './AudioController.js?v=20261211-realtree';
+import { UIController } from '../ui/UIController.js?v=20261211-realtree';
+import { StarOfBethlehem } from '../entities/StarOfBethlehem.js?v=20261211-realtree';
+import { NativityScene } from '../entities/NativityScene.js?v=20261211-realtree';
+import { ChristmasTree } from '../entities/ChristmasTree.js?v=20261211-realtree';
+import { GiftBox } from '../entities/GiftBox.js?v=20261211-realtree';
+import { RoseBouquet } from '../entities/RoseBouquet.js?v=20261211-realtree';
+import { GardenFlowers } from '../entities/GardenFlowers.js?v=20261211-realtree';
+import { SnowSystem } from '../entities/SnowSystem.js?v=20261211-realtree';
+import { ParticleBurst } from '../entities/ParticleBurst.js?v=20261211-realtree';
 
 export class NatalApp {
   constructor() {
