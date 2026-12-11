@@ -3,17 +3,17 @@
  * Classe principal que integra todos os módulos WebGL 3D, interatividade de clique
  * (Raycaster), áudio MP3 e interface da Família Gambarra.
  */
-import { SceneManager } from './SceneManager.js';
-import { AudioController } from './AudioController.js';
-import { UIController } from '../ui/UIController.js';
-import { StarOfBethlehem } from '../entities/StarOfBethlehem.js';
-import { NativityScene } from '../entities/NativityScene.js';
-import { ChristmasTree } from '../entities/ChristmasTree.js';
-import { GiftBox } from '../entities/GiftBox.js';
-import { RoseBouquet } from '../entities/RoseBouquet.js';
-import { GardenFlowers } from '../entities/GardenFlowers.js';
-import { SnowSystem } from '../entities/SnowSystem.js';
-import { ParticleBurst } from '../entities/ParticleBurst.js';
+import { SceneManager } from './SceneManager.js?v=20261211-bloom';
+import { AudioController } from './AudioController.js?v=20261211-bloom';
+import { UIController } from '../ui/UIController.js?v=20261211-bloom';
+import { StarOfBethlehem } from '../entities/StarOfBethlehem.js?v=20261211-bloom';
+import { NativityScene } from '../entities/NativityScene.js?v=20261211-bloom';
+import { ChristmasTree } from '../entities/ChristmasTree.js?v=20261211-bloom';
+import { GiftBox } from '../entities/GiftBox.js?v=20261211-bloom';
+import { RoseBouquet } from '../entities/RoseBouquet.js?v=20261211-bloom';
+import { GardenFlowers } from '../entities/GardenFlowers.js?v=20261211-bloom';
+import { SnowSystem } from '../entities/SnowSystem.js?v=20261211-bloom';
+import { ParticleBurst } from '../entities/ParticleBurst.js?v=20261211-bloom';
 
 export class NatalApp {
   constructor() {
@@ -21,6 +21,7 @@ export class NatalApp {
     this.raycaster = new THREE.Raycaster();
     this.pointerNDC = new THREE.Vector2();
     this.giftOpened = false;
+    this.hasOpenedOnce = false;
 
     this.initCore();
     this.initWorldEntities();
@@ -37,7 +38,7 @@ export class NatalApp {
   initWorldEntities() {
     const { scene, camera, isMobile, pixelRatio } = this.sceneManager;
 
-    // Estrela de Belém animada com feixe celestial (substitui a roda branca)
+    // Estrela de Belém animada com feixe celestial
     this.starOfBethlehem = new StarOfBethlehem(scene, new THREE.Vector3(-68, 118, -125));
 
     // Presépio 3D: Nascimento de Jesus Cristo, Maria e José
@@ -54,52 +55,60 @@ export class NatalApp {
     // Jardim de flores natalinas 3D
     this.garden = new GardenFlowers(scene);
 
-    // Caixa de presente 3D com marcador animado apontando onde clicar
+    // Caixa de presente 3D estilo vídeo (bordô veludo, fitas douradas, corações 3D e base circular)
     this.giftBox = new GiftBox(scene);
 
-    // Buquê de rosas 3D dentro da caixa
+    // Buquê de rosas rosas 3D com laço de cetim rosa e etiqueta "Nessinha, eu te amo"
     this.roseBouquet = new RoseBouquet(this.giftBox.group);
 
     // Neve 3D interativa com shader GLSL
     this.snow = new SnowSystem(scene, camera, isMobile, pixelRatio);
 
-    // Explosão de partículas douradas
+    // Explosão de partículas douradas e rosadas
     this.burst = new ParticleBurst(scene, isMobile, pixelRatio);
   }
 
   bindInteractions() {
     const dom = this.sceneManager.renderer.domElement;
 
-    // Hover para mudar o cursor ao passar sobre o presente
     dom.addEventListener('pointermove', (e) => {
-      if (this.giftOpened) {
-        dom.style.cursor = 'pointer';
-        return;
-      }
       this.updateNDC(e);
       this.raycaster.setFromCamera(this.pointerNDC, this.sceneManager.camera);
       const hits = this.raycaster.intersectObjects(this.giftBox.interactiveMeshes, false);
       this.giftBox.isHovered = hits.length > 0;
-      dom.style.cursor = hits.length > 0 ? 'pointer' : 'default';
+      dom.style.cursor = (hits.length > 0 || this.giftOpened) ? 'pointer' : 'default';
     }, { passive: true });
 
-    // Clique/Toque na cena 3D
     dom.addEventListener('pointerup', (e) => {
       this.updateNDC(e);
       this.raycaster.setFromCamera(this.pointerNDC, this.sceneManager.camera);
 
-      // Se o presente ainda não abriu, verifica clique direto nele ou na área central
-      if (!this.giftOpened) {
-        const hits = this.raycaster.intersectObjects(this.giftBox.interactiveMeshes, false);
+      const boxHits = this.raycaster.intersectObjects(this.giftBox.interactiveMeshes, false);
+
+      // Se ainda nunca abriu, clicar na caixa ou na área central abre o presente
+      if (!this.hasOpenedOnce) {
         const cx = e.clientX / window.innerWidth;
         const cy = e.clientY / window.innerHeight;
-        if (hits.length > 0 || (cx > 0.22 && cx < 0.78 && cy > 0.25 && cy < 0.85)) {
+        if (boxHits.length > 0 || (cx > 0.22 && cx < 0.78 && cy > 0.25 && cy < 0.85)) {
           this.triggerOpenGift();
           return;
         }
+      } else if (boxHits.length > 0) {
+        // Permite abrir/fechar a caixa ao clicar novamente nela, como no vídeo
+        if (this.giftOpened) {
+          this.giftOpened = false;
+          this.giftBox.close();
+        } else {
+          this.giftOpened = true;
+          this.giftBox.open();
+          const origin = this.giftBox.group.position.clone();
+          origin.y += 28;
+          this.burst.spawn(origin);
+        }
+        return;
       }
 
-      // Após abrir, clicar em qualquer ponto do chão nevado faz uma nova flor 3D desabrochar!
+      // Após abrir, clicar em qualquer ponto do chão nevado faz uma nova flor 3D desabrochar
       const groundHit = this.raycaster.intersectObject(this.sceneManager.ground, false);
       if (groundHit.length > 0) {
         const pt = groundHit[0].point;
@@ -119,6 +128,7 @@ export class NatalApp {
   triggerOpenGift() {
     if (this.giftOpened) return;
     this.giftOpened = true;
+    this.hasOpenedOnce = true;
 
     this.giftBox.open();
     this.ui.onGiftOpened();
