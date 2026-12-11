@@ -1,8 +1,8 @@
 /**
  * GiftBox.js
- * Caixa de presente 3D interativa com tampa articulada, laço dourado,
- * etiqueta "Nessinha, eu te amo" e um anel luminoso pulsante no chão apontando
- * claramente onde o usuário deve clicar/tocar.
+ * Caixa de presente 3D interativa em degradê de rosa acetinado, tampa articulada,
+ * laço dourado, etiqueta "Nessinha, eu te amo" e anel luminoso pulsante
+ * apontando claramente onde o usuário deve clicar/tocar.
  */
 export class GiftBox {
   constructor(scene) {
@@ -20,6 +20,9 @@ export class GiftBox {
     this.lidTarget = 0;
 
     this.interactiveMeshes = [];
+    this.boxPinkMat = this.createPinkGradientMaterial(false);
+    this.lidPinkMat = this.createPinkGradientMaterial(true);
+
     this.buildBox();
     this.buildLid();
     this.buildClickBeacon();
@@ -27,12 +30,62 @@ export class GiftBox {
     this.scene.add(this.group);
   }
 
-  buildBox() {
-    const redMat = new THREE.MeshStandardMaterial({
-      color: 0xc41e3a,
-      roughness: 0.42,
-      metalness: 0.15
+  /**
+   * Cria material com textura em degradê de rosa perolado (do rosa-blush suave
+   * no topo ao rosa-framboesa luminoso na base) para contrastar com as rosas.
+   */
+  createPinkGradientMaterial(isLid = false) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+
+    // Degradê vertical suave (y=0 é o topo da face, y=512 é a base)
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    if (isLid) {
+      grad.addColorStop(0.0, '#ffe4f1');
+      grad.addColorStop(0.45, '#ffb8d8');
+      grad.addColorStop(1.0, '#ff8ec2');
+    } else {
+      grad.addColorStop(0.0, '#ff96c6');
+      grad.addColorStop(0.32, '#ff68ab');
+      grad.addColorStop(0.70, '#ee3e8d');
+      grad.addColorStop(1.0, '#c7226d');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Brilho diagonal acetinado para dar profundidade de papel de presente de luxo
+    const sheen = ctx.createLinearGradient(0, 0, 512, 512);
+    sheen.addColorStop(0.0, 'rgba(255, 255, 255, 0.22)');
+    sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.04)');
+    sheen.addColorStop(0.75, 'rgba(255, 225, 240, 0.16)');
+    sheen.addColorStop(1.0, 'rgba(160, 20, 85, 0.14)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Textura finíssima de trama de seda
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    for (let y = 0; y < 512; y += 4) {
+      ctx.fillRect(0, y, 512, 1);
+    }
+
+    const texture = new THREE.CanvasTexture(canvas);
+    if (THREE.SRGBColorSpace) {
+      texture.colorSpace = THREE.SRGBColorSpace;
+    }
+    texture.anisotropy = 4;
+
+    return new THREE.MeshPhysicalMaterial({
+      map: texture,
+      roughness: 0.34,
+      metalness: 0.08,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.24
     });
+  }
+
+  buildBox() {
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xd4af37,
       roughness: 0.3,
@@ -42,7 +95,7 @@ export class GiftBox {
     this.boxBody = new THREE.Group();
     const bodyMesh = new THREE.Mesh(
       new THREE.BoxGeometry(this.BOX_W, this.BOX_H, this.BOX_D),
-      redMat
+      this.boxPinkMat
     );
     bodyMesh.castShadow = true;
     bodyMesh.receiveShadow = true;
@@ -54,7 +107,7 @@ export class GiftBox {
     this.boxBody.add(rib1, rib2);
     this.interactiveMeshes.push(rib1, rib2);
 
-    // Interior verde-esmeralda
+    // Interior verde-esmeralda para realçar ainda mais as rosas
     const inner = new THREE.Mesh(
       new THREE.BoxGeometry(this.BOX_W - 4, this.BOX_H - 2, this.BOX_D - 4),
       new THREE.MeshStandardMaterial({ color: 0x0d4a28, roughness: 0.7 })
@@ -81,17 +134,17 @@ export class GiftBox {
     if (ctx.roundRect) {
       ctx.roundRect(22, 46, 468, 164, 24);
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(196, 30, 58, 0.28)';
+      ctx.strokeStyle = 'rgba(219, 39, 119, 0.32)';
       ctx.lineWidth = 2.5;
       ctx.roundRect(34, 58, 444, 140, 16);
       ctx.stroke();
     }
 
-    // Pequeno detalhe de coração dourado/carmim acima do nome
-    ctx.fillStyle = '#c41e3a';
+    // Coração rosa-carmim acima do nome
+    ctx.fillStyle = '#d61f69';
     ctx.font = '24px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('♥', 256, 94);
+    ctx.fillText('♥', 256, 102);
 
     // Texto principal ajustado com nitidez
     ctx.fillStyle = '#3a1518';
@@ -102,7 +155,7 @@ export class GiftBox {
       fontSize -= 2;
       ctx.font = `italic bold ${fontSize}px Georgia, "Playfair Display", serif`;
     }
-    ctx.fillText(labelText, 256, 152);
+    ctx.fillText(labelText, 256, 162);
 
     const tex = new THREE.CanvasTexture(labelCanvas);
     tex.anisotropy = 4;
@@ -110,18 +163,13 @@ export class GiftBox {
       new THREE.PlaneGeometry(44, 22),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true })
     );
-    tagPlane.position.set(0, 8, this.BOX_D / 2 + 0.85);
+    tagPlane.position.set(0, 5.5, this.BOX_D / 2 + 0.85);
     this.boxBody.add(tagPlane);
 
     this.group.add(this.boxBody);
   }
 
   buildLid() {
-    const redMat = new THREE.MeshStandardMaterial({
-      color: 0xc41e3a,
-      roughness: 0.42,
-      metalness: 0.15
-    });
     const goldBright = new THREE.MeshStandardMaterial({
       color: 0xf5d76e,
       roughness: 0.25,
@@ -138,7 +186,7 @@ export class GiftBox {
 
     const lidMesh = new THREE.Mesh(
       new THREE.BoxGeometry(this.BOX_W + 6, 8, this.BOX_D + 6),
-      redMat
+      this.lidPinkMat
     );
     lidMesh.position.set(0, 4, this.BOX_D / 2);
     lidMesh.castShadow = true;
@@ -198,7 +246,7 @@ export class GiftBox {
     this.beaconRing.position.set(0, -34, 0);
     this.group.add(this.beaconRing);
 
-    // Seta/diamante dourado flutuando acima do laço indicando o clique
+    // Seta dourada flutuando acima do laço indicando o clique
     const pointerGeo = new THREE.ConeGeometry(4.5, 10, 6);
     const pointerMat = new THREE.MeshBasicMaterial({
       color: 0xffe484,
@@ -206,7 +254,7 @@ export class GiftBox {
       opacity: 0.92
     });
     this.pointerArrow = new THREE.Mesh(pointerGeo, pointerMat);
-    this.pointerArrow.rotation.x = Math.PI; // Aponta para baixo, direto no presente!
+    this.pointerArrow.rotation.x = Math.PI;
     this.pointerArrow.position.set(0, 52, 0);
     this.group.add(this.pointerArrow);
   }
@@ -225,7 +273,6 @@ export class GiftBox {
       this.group.rotation.y = Math.sin(t * 0.6) * 0.16;
       this.group.rotation.x = 0.12 + Math.sin(t * 0.8) * 0.04;
 
-      // Animação do anel e da seta apontando onde clicar
       const ringPulse = 1 + Math.sin(t * 3.0) * 0.12;
       this.beaconRing.scale.set(ringPulse, ringPulse, 1);
       this.beaconRing.material.opacity = 0.45 + Math.sin(t * 3.0) * 0.3;
@@ -238,7 +285,6 @@ export class GiftBox {
       this.group.rotation.y += (0 - this.group.rotation.y) * 0.06;
       this.group.rotation.x += (0.2 - this.group.rotation.x) * 0.06;
 
-      // Esconde suavemente os indicadores de clique após abrir
       this.beaconRing.material.opacity *= 0.88;
       this.pointerArrow.material.opacity *= 0.85;
       if (this.pointerArrow.material.opacity < 0.02) {

@@ -53,7 +53,7 @@ export const FAMILY_CARDS = {
       <div class="photo-label" id="photoZoomLabel" style="font-size:12px;font-weight:600;color:var(--red);"></div>
       <button type="button" class="photo-zoom-back" id="photoZoomBack">← Voltar às 4 fotos</button>
     </div>
-    <div class="card-body" style="margin-top:8px;font-size:13px">Cada instante com você é<br>o melhor presente.</div>
+    <div class="card-body" style="margin-top:8px;font-size:13px">Cada instante com vocês é<br>o melhor presente.</div>
     <div class="card-footer" style="font-size:21px;line-height:1.25;margin-top:4px">Família Gambarra, eu te amo 💕</div>
   `
 };
