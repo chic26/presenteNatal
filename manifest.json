@@ -1,0 +1,43 @@
+{
+  "name": "Para você 🎄 · Feliz Natal — Família Gambarra",
+  "short_name": "Natal Gambarra",
+  "description": "Presente de Natal interativo 3D WebGL da Família Gambarra. Árvore, presente, presépio e cartas com fotos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait-primary",
+  "background_color": "#040b16",
+  "theme_color": "#040b16",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": [
+    "entertainment",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

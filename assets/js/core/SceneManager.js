@@ -1,7 +1,7 @@
 /**
  * SceneManager.js
  * Responsável pelo contexto WebGL (Three.js), câmera perspectiva,
- * iluminação cinematográfica noturna, céu estrelado e paralaxe suave.
+ * iluminação cinematográfica noturna, céu estrelado circular em GLSL e paralaxe suave.
  */
 export class SceneManager {
   constructor(container) {
@@ -91,24 +91,68 @@ export class SceneManager {
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
 
-    // Campo de estrelas cintilantes no fundo do céu (sem nenhuma roda branca!)
+    // Campo de estrelas circulares suaves com tamanho e cintilação individual em GLSL
     const starCount = this.isMobile ? 220 : 420;
     const starPositions = new Float32Array(starCount * 3);
     const starSizes = new Float32Array(starCount);
+    const starPhases = new Float32Array(starCount);
     for (let i = 0; i < starCount; i++) {
       starPositions[i * 3] = (Math.random() - 0.5) * 900;
       starPositions[i * 3 + 1] = 20 + Math.random() * 280;
       starPositions[i * 3 + 2] = -220 - Math.random() * 260;
-      starSizes[i] = 1.5 + Math.random() * 2.5;
+      starSizes[i] = 1.8 + Math.random() * 2.8;
+      starPhases[i] = Math.random() * Math.PI * 2;
     }
+
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-    const starMat = new THREE.PointsMaterial({
-      color: 0xfff8e7,
-      size: 2.2,
+    starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSizes, 1));
+    starGeo.setAttribute('aPhase', new THREE.BufferAttribute(starPhases, 1));
+
+    this.skyStarUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: this.pixelRatio },
+      uColor: { value: new THREE.Color(0xfff8e7) }
+    };
+
+    const starMat = new THREE.ShaderMaterial({
+      uniforms: this.skyStarUniforms,
       transparent: true,
-      opacity: 0.85
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute float aSize;
+        attribute float aPhase;
+        varying float vPhase;
+        uniform float uPixelRatio;
+        uniform float uTime;
+
+        void main() {
+          vPhase = aPhase;
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          float pulse = 0.88 + 0.12 * sin(uTime * 1.9 + aPhase);
+          gl_PointSize = clamp(aSize * uPixelRatio * pulse, 1.5, 14.0);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying float vPhase;
+        uniform float uTime;
+        uniform vec3 uColor;
+
+        void main() {
+          float dist = length(gl_PointCoord - vec2(0.5));
+          float disc = 1.0 - smoothstep(0.08, 0.5, dist);
+          if (disc <= 0.0) discard;
+
+          float core = exp(-dist * dist * 22.0);
+          float twinkle = 0.55 + 0.45 * sin(uTime * 2.3 + vPhase * 1.7);
+          float alpha = clamp((disc * 0.55 + core * 0.65) * twinkle, 0.0, 1.0);
+          gl_FragColor = vec4(uColor, alpha);
+        }
+      `
     });
+
     this.skyStars = new THREE.Points(starGeo, starMat);
     this.scene.add(this.skyStars);
   }
@@ -140,8 +184,8 @@ export class SceneManager {
     this.camera.position.y += (targetY - this.camera.position.y) * 0.04;
     this.camera.lookAt(0, 6, 18);
 
-    if (this.skyStars) {
-      this.skyStars.material.opacity = 0.72 + Math.sin(elapsedTime * 1.5) * 0.18;
+    if (this.skyStarUniforms) {
+      this.skyStarUniforms.uTime.value = elapsedTime;
     }
   }
 

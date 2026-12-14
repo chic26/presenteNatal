@@ -1,41 +1,64 @@
-# Natal WebGL · Família Gambarra (GitHub Pages)
+# Natal WebGL — Família Gambarra (PWA instalável)
 
-Cena interativa de Natal em **JavaScript Moderno (ES6 Classes) + WebGL (Three.js)** com **Presépio 3D (Nascimento de Jesus Cristo)**, **Estrela de Belém animada**, **Árvores de Natal iluminadas**, **Flores interativas**, **Caixa de Presente 3D com Buquê de Rosas**, **trilha sonora MP3** e os **cartões com as 4 fotos da família**.
+Presente de Natal interativo em **WebGL + Three.js**: Estrela de Belém, Presépio, Árvore de Natal 3D, Caixa de Presente com Buquê de Rosas, neve, trilha sonora MP3 e cartões com fotos da família.
 
-## Estrutura de Pastas
+Este pacote já está convertido em **PWA instalável** (Progressive Web App):
+
+- `manifest.json` — nome, ícones, `theme_color`/`background_color` `#040b16` (alinhado ao fundo da cena WebGL), `fullscreen` (com `Fullscreen API` acionada no primeiro toque)
+- `sw.js` — Service Worker v4 enxuto com cache offline dos assets principais, Three.js embutido e suporte a `Range` (206) para o MP3
+- `assets/js/vendor/three.min.js` — Three.js r160 offline (sem CDN)
+- Ícones gerados em `assets/icons/` (192, 512, maskable, Apple Touch, favicons)
+
+## Estrutura
 
 ```text
 Natal_WebGL_Familia_Gambarra/
-├── index.html                    # Página principal (carregada pelo GitHub Pages)
-├── .nojekyll                     # Garante publicação rápida e direta no GitHub Pages
-├── ABRIR_NATAL.bat               # Atalho 1-clique para testar no Windows antes de publicar
+├── index.html
+├── manifest.json
+├── sw.js
+├── .nojekyll
+├── app.py                    # Flask (Render.com / servidor local)
+├── requirements.txt
+├── render.yaml
 ├── assets/
-│   ├── audio/
-│   │   └── Christmas_Is_You_Make_My_Wish_Come_True.mp3
+│   ├── audio/                # MP3
 │   ├── css/
-│   │   ├── variables.css         # Cores e fontes
-│   │   ├── main.css              # Palco WebGL, letreiro e indicadores de clique
-│   │   └── cards.css             # Envelopes, cartões e grade das 4 fotos
+│   ├── icons/                # Ícones PWA
 │   └── js/
-│       ├── main.js               # Ponto de entrada ES6
-│       ├── core/                 # NatalApp, SceneManager, AudioController
-│       ├── entities/             # StarOfBethlehem, NativityScene, ChristmasTree, GiftBox, RoseBouquet, GardenFlowers, SnowSystem, ParticleBurst
-│       └── ui/                   # CardData, UIController
-├── fotos/                        # Coloque aqui familia1.jpeg, familia2.jpeg, filhos.jpeg, nessa.jpeg
-├── pascal/src/                   # Classes Object Pascal (uNatalTypes, uRoseGenerator, uNatalWebHost)
-└── python/                       # Servidor local de teste (run_server.py) e gerador geométrico
+│       ├── vendor/three.min.js
+│       ├── core/
+│       ├── entities/
+│       └── ui/
+├── fotos/                    # familia1.jpeg, familia2.jpeg, filhos.jpeg, nessa.jpeg
+├── pascal/
+└── python/
 ```
 
-## Como Publicar Gratuitamente pelo Próprio GitHub (GitHub Pages)
+## Como usar / publicar
 
-1. **Coloque suas 4 fotos na pasta `fotos/`:**
-   * Copie as fotos da família para dentro de `fotos/` com os nomes `familia1.jpeg`, `familia2.jpeg`, `filhos.jpeg` e `nessa.jpeg` (aceita `.jpeg` ou `.jpg`).
-2. **Envie os arquivos para o repositório no GitHub:**
-   * Abra a pasta `Natal_WebGL_Familia_Gambarra` e envie **todos os arquivos e pastas internos** (`index.html`, `.nojekyll`, `assets/`, `fotos/`, etc.) para a **raiz** do seu repositório no GitHub.
-3. **Ative o GitHub Pages:**
-   * No seu repositório no GitHub, clique na aba **Settings** (Configurações).
-   * No menu lateral esquerdo, clique em **Pages**.
-   * Em **Build and deployment** -> **Source**, deixe **Deploy from a branch**.
-   * Em **Branch**, selecione **`main`** (ou `master`), deixe a pasta como **`/ (root)`** e clique em **Save**.
-4. **Pronto!**
-   * Aguarde cerca de 1 minuto e atualize a página **Settings -> Pages**: o GitHub mostrará o link público (`https://seu-usuario.github.io/nome-do-repositorio/`) pronto para enviar à família no WhatsApp!
+### 1. Fotos da família
+Coloque em `fotos/`:
+- `familia1.jpeg`
+- `familia2.jpeg`
+- `filhos.jpeg`
+- `nessa.jpeg`
+
+### 2. GitHub Pages (estático + PWA)
+1. Envie o conteúdo da pasta para a **raiz** do repositório.
+2. Settings → Pages → Deploy from branch `main` / root.
+3. Abra o link no celular → “Adicionar à tela de início” (instalação PWA).
+
+### 3. Servidor Flask (Render / local)
+```bash
+pip install -r requirements.txt
+python app.py
+# ou: gunicorn app:app
+```
+
+### 4. Teste local rápido
+Qualquer servidor estático na pasta (ou o `python/run_server.py` / `app.py`).  
+No Chrome/Edge: DevTools → Application → Manifest / Service Workers.
+
+## Direitos autorais
+Todo o conteúdo criativo, mensagens e fotos permanecem sob controle do autor/família.  
+Three.js é licença MIT.

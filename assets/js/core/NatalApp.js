@@ -3,17 +3,17 @@
  * Classe principal que integra todos os módulos WebGL 3D, interatividade de clique
  * (Raycaster), áudio MP3 e interface da Família Gambarra.
  */
-import { SceneManager } from './SceneManager.js?v=20261211-realtree';
-import { AudioController } from './AudioController.js?v=20261211-realtree';
-import { UIController } from '../ui/UIController.js?v=20261211-realtree';
-import { StarOfBethlehem } from '../entities/StarOfBethlehem.js?v=20261211-realtree';
-import { NativityScene } from '../entities/NativityScene.js?v=20261211-realtree';
-import { ChristmasTree } from '../entities/ChristmasTree.js?v=20261211-realtree';
-import { GiftBox } from '../entities/GiftBox.js?v=20261211-realtree';
-import { RoseBouquet } from '../entities/RoseBouquet.js?v=20261211-realtree';
-import { GardenFlowers } from '../entities/GardenFlowers.js?v=20261211-realtree';
-import { SnowSystem } from '../entities/SnowSystem.js?v=20261211-realtree';
-import { ParticleBurst } from '../entities/ParticleBurst.js?v=20261211-realtree';
+import { SceneManager } from './SceneManager.js?v=20261212-pwa-v4';
+import { AudioController } from './AudioController.js?v=20261212-pwa-v4';
+import { UIController } from '../ui/UIController.js?v=20261212-pwa-v4';
+import { StarOfBethlehem } from '../entities/StarOfBethlehem.js?v=20261212-pwa-v4';
+import { NativityScene } from '../entities/NativityScene.js?v=20261212-pwa-v4';
+import { ChristmasTree } from '../entities/ChristmasTree.js?v=20261212-pwa-v4';
+import { GiftBox } from '../entities/GiftBox.js?v=20261212-pwa-v4';
+import { RoseBouquet } from '../entities/RoseBouquet.js?v=20261212-pwa-v4';
+import { GardenFlowers } from '../entities/GardenFlowers.js?v=20261212-pwa-v4';
+import { SnowSystem } from '../entities/SnowSystem.js?v=20261212-pwa-v4';
+import { ParticleBurst } from '../entities/ParticleBurst.js?v=20261212-pwa-v4';
 
 export class NatalApp {
   constructor() {
@@ -125,11 +125,27 @@ export class NatalApp {
     this.pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
   }
 
+  enterFullscreen() {
+    const root = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    if (typeof root.requestFullscreen === 'function') {
+      const promise = root.requestFullscreen({ navigationUI: 'hide' });
+      if (promise && typeof promise.catch === 'function') {
+        promise.catch(() => {});
+      }
+    } else if (typeof root.webkitRequestFullscreen === 'function') {
+      try {
+        root.webkitRequestFullscreen();
+      } catch (_) {}
+    }
+  }
+
   triggerOpenGift() {
     if (this.giftOpened) return;
     this.giftOpened = true;
     this.hasOpenedOnce = true;
 
+    this.enterFullscreen();
     this.giftBox.open();
     this.ui.onGiftOpened();
     this.audio.playWithFadeIn();
