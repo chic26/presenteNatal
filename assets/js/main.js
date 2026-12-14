@@ -2,7 +2,7 @@
  * main.js
  * Ponto de entrada da aplicação WebGL Natalina.
  */
-import { NatalApp } from './core/NatalApp.js?v=20261214-pwa-v5';
+import { NatalApp } from './core/NatalApp.js?v=20261214-pwa-v7';
 
 window.addEventListener('DOMContentLoaded', () => {
   if (typeof THREE === 'undefined') {

@@ -5,7 +5,7 @@ Presente de Natal interativo em **WebGL + Three.js**: Estrela de Belém, Presép
 Este pacote já está convertido em **PWA instalável** (Progressive Web App):
 
 - `manifest.json` — nome, ícones, `theme_color`/`background_color` `#040b16` (alinhado ao fundo da cena WebGL), `fullscreen` (com `Fullscreen API` acionada no primeiro toque)
-- `sw.js` — Service Worker v5 enxuto com cache offline dos assets principais, Three.js embutido e suporte a `Range` (206) para o MP3
+- `sw.js` — Service Worker v7 enxuto com cache offline dos assets principais, Three.js embutido e suporte a `Range` (206) para o MP3
 - `assets/js/vendor/three.min.js` — Three.js r160 offline (sem CDN)
 - Ícones gerados em `assets/icons/` (192, 512, maskable, Apple Touch, favicons)
 

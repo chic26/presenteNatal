@@ -3,9 +3,9 @@
  * Cache-first para assets estáticos, network-first para navegação e
  * suporte a Range (206) para reprodução offline do áudio MP3.
  */
-const CACHE_NAME = 'natal-gambarra-v5-20261214';
-const RUNTIME_CACHE = 'natal-gambarra-runtime-v5';
-const V = '?v=20261214-pwa-v5';
+const CACHE_NAME = 'natal-gambarra-v7-20261214';
+const RUNTIME_CACHE = 'natal-gambarra-runtime-v7';
+const V = '?v=20261214-pwa-v7';
 const AUDIO_URL = './assets/audio/Christmas_Is_You_Make_My_Wish_Come_True.mp3';
 
 const CORE_ASSETS = [

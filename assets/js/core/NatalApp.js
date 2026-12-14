@@ -3,17 +3,17 @@
  * Classe principal que integra todos os módulos WebGL 3D, interatividade de clique
  * (Raycaster), áudio MP3 e interface da Família Gambarra.
  */
-import { SceneManager } from './SceneManager.js?v=20261214-pwa-v5';
-import { AudioController } from './AudioController.js?v=20261214-pwa-v5';
-import { UIController } from '../ui/UIController.js?v=20261214-pwa-v5';
-import { StarOfBethlehem } from '../entities/StarOfBethlehem.js?v=20261214-pwa-v5';
-import { NativityScene } from '../entities/NativityScene.js?v=20261214-pwa-v5';
-import { ChristmasTree } from '../entities/ChristmasTree.js?v=20261214-pwa-v5';
-import { GiftBox } from '../entities/GiftBox.js?v=20261214-pwa-v5';
-import { RoseBouquet } from '../entities/RoseBouquet.js?v=20261214-pwa-v5';
-import { GardenFlowers } from '../entities/GardenFlowers.js?v=20261214-pwa-v5';
-import { SnowSystem } from '../entities/SnowSystem.js?v=20261214-pwa-v5';
-import { ParticleBurst } from '../entities/ParticleBurst.js?v=20261214-pwa-v5';
+import { SceneManager } from './SceneManager.js?v=20261214-pwa-v7';
+import { AudioController } from './AudioController.js?v=20261214-pwa-v7';
+import { UIController } from '../ui/UIController.js?v=20261214-pwa-v7';
+import { StarOfBethlehem } from '../entities/StarOfBethlehem.js?v=20261214-pwa-v7';
+import { NativityScene } from '../entities/NativityScene.js?v=20261214-pwa-v7';
+import { ChristmasTree } from '../entities/ChristmasTree.js?v=20261214-pwa-v7';
+import { GiftBox } from '../entities/GiftBox.js?v=20261214-pwa-v7';
+import { RoseBouquet } from '../entities/RoseBouquet.js?v=20261214-pwa-v7';
+import { GardenFlowers } from '../entities/GardenFlowers.js?v=20261214-pwa-v7';
+import { SnowSystem } from '../entities/SnowSystem.js?v=20261214-pwa-v7';
+import { ParticleBurst } from '../entities/ParticleBurst.js?v=20261214-pwa-v7';
 
 export class NatalApp {
   constructor() {
@@ -176,7 +176,7 @@ export class NatalApp {
     this.nativityScene.update(t, dt);
     this.trees.forEach((tree) => tree.update(t));
     this.garden.update(t, dt);
-    this.giftBox.update(t, dt);
+    this.giftBox.update(t, dt, this.roseBouquet.progress);
     this.roseBouquet.update(t, dt, this.giftOpened, this.giftBox.lightPulse);
     this.snow.update(t);
     this.burst.update();
