@@ -3,7 +3,7 @@
  * Controla os indicadores de clique, abertura dos envelopes,
  * exibição das cartas da Família Gambarra, zoom sem corte nas fotos e mensagem final.
  */
-import { FAMILY_CARDS } from './CardData.js?v=20261212-pwa-v4';
+import { FAMILY_CARDS } from './CardData.js?v=20261214-pwa-v5';
 
 export class UIController {
   constructor() {

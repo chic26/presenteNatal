@@ -1,14 +1,14 @@
 /**
  * RoseBouquet.js
- * Buquê de rosas 3D combinado com efeitos de partículas paramétricas:
- * - Cúpula exuberante de 14 rosas esculpidas em degradê de rosa luminoso;
- * - Folhagens verde-esmeralda vibrantes emoldurando todo o buquê;
- * - Embrulho cônico plissado em papel creme/marfim saindo de dentro da caixa;
- * - Laço de cetim rosa-pastel com duas caudas longas e etiqueta "Nessinha, eu te amo";
- * - Corações 3D rosas e dourados flutuando para cima;
- * - Hélice luminosa verde-esmeralda (green swirl) girando ao redor do arranjo;
- * - Partículas paramétricas da rosa (espiral áurea / Nylander com ease(t / 2.4))
- *   convergindo suavemente sobre as pétalas ao abrir o presente.
+ * Buquê botânico de rosas de jardim 3D de alto realismo:
+ * - Texturas procedurais com nervuras finas, micro-veludo (bumpMap) e degradê
+ *   natural da base carmim/framboesa até a borda translúcida rosa-marfim;
+ * - Pétalas anatômicas (malha 20x20) com borda delicadamente ondulada, taça côncava,
+ *   lábio superior recurvado (reflexed petal) e sombreamento de profundidade por vértice;
+ * - 14 rosas esculpidas em espiral áurea (34 pétalas cada = 476 pétalas) com botão central
+ *   alto, receptáculo cônico, 5 sépalas pontudas e gotículas sutis de orvalho;
+ * - Folhas serrilhadas com nervuras reais, embrulho creme plissado, laço de cetim rosa,
+ *   corações 3D luminosos, hélice verde e aura paramétrica sincronizada à luz da caixa.
  */
 export class RoseBouquet {
   constructor(parentGroup) {
@@ -26,8 +26,9 @@ export class RoseBouquet {
     this.bloomElapsed = 0;
 
     this.initMaterials();
-    this.petalGeo = this.createSculptedPetalGeometry();
-    this.leafGeo = this.createSculptedLeafGeometry();
+    this.petalGeo = this.createBotanicalPetalGeometry();
+    this.leafGeo = this.createBotanicalLeafGeometry();
+    this.sepalGeo = this.createSepalGeometry();
     this.heartGeo = this.create3DHeartGeometry();
     this.glowSpriteTex = this.createGaussianGlowTexture();
 
@@ -41,9 +42,6 @@ export class RoseBouquet {
     this.parentGroup.add(this.group);
   }
 
-  /**
-   * Textura radial suave estilo GaussianBlur aditivo para partículas luminosas.
-   */
   createGaussianGlowTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 64;
@@ -59,112 +57,198 @@ export class RoseBouquet {
     return new THREE.CanvasTexture(canvas);
   }
 
+  /**
+   * Gera textura botânica realista de pétala de rosa (degradê da base ao ápice + nervuras + micro-relevo).
+   */
+  createRosePetalTextures(baseHex, midHex, edgeHex) {
+    const size = 256;
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = size;
+    colorCanvas.height = size;
+    const ctx = colorCanvas.getContext('2d');
+
+    const bumpCanvas = document.createElement('canvas');
+    bumpCanvas.width = size;
+    bumpCanvas.height = size;
+    const bctx = bumpCanvas.getContext('2d');
+
+    // Gradiente vertical da base (v=0 -> y=256) até a ponta da pétala (v=1 -> y=0)
+    const vGrad = ctx.createLinearGradient(0, size, 0, 0);
+    vGrad.addColorStop(0.0, baseHex);
+    vGrad.addColorStop(0.42, midHex);
+    vGrad.addColorStop(0.84, edgeHex);
+    vGrad.addColorStop(1.0, '#fff5f8');
+    ctx.fillStyle = vGrad;
+    ctx.fillRect(0, 0, size, size);
+
+    // Leve rubor quente vindo do coração da pétala
+    const glow = ctx.createRadialGradient(128, 224, 12, 128, 178, 155);
+    glow.addColorStop(0.0, 'rgba(138, 14, 52, 0.42)');
+    glow.addColorStop(0.65, 'rgba(205, 42, 92, 0.10)');
+    glow.addColorStop(1.0, 'rgba(255, 238, 244, 0.0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, size, size);
+
+    bctx.fillStyle = '#808080';
+    bctx.fillRect(0, 0, size, size);
+
+    // Nervuras botânicas radiando da base para a borda curva
+    for (let i = -18; i <= 18; i++) {
+      const spread = i / 18;
+      ctx.beginPath();
+      ctx.moveTo(128 + spread * 14, size);
+      ctx.quadraticCurveTo(128 + spread * 72, size * 0.48, 128 + spread * 132, 6);
+      ctx.strokeStyle = i % 2 === 0
+        ? 'rgba(255, 240, 246, 0.16)'
+        : 'rgba(128, 18, 54, 0.10)';
+      ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.9;
+      ctx.stroke();
+
+      bctx.beginPath();
+      bctx.moveTo(128 + spread * 14, size);
+      bctx.quadraticCurveTo(128 + spread * 72, size * 0.48, 128 + spread * 132, 6);
+      bctx.strokeStyle = i % 2 === 0 ? 'rgba(215,215,215,0.45)' : 'rgba(85,85,85,0.28)';
+      bctx.lineWidth = 1.25;
+      bctx.stroke();
+    }
+
+    const map = new THREE.CanvasTexture(colorCanvas);
+    if ('SRGBColorSpace' in THREE) {
+      map.colorSpace = THREE.SRGBColorSpace;
+    }
+    const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+    return { map, bumpMap };
+  }
+
+  createRoseLeafTextures() {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+
+    const g = ctx.createLinearGradient(0, size, 0, 0);
+    g.addColorStop(0.0, '#184e24');
+    g.addColorStop(0.55, '#267536');
+    g.addColorStop(1.0, '#44994f');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+
+    // Nervura central e nervuras laterais da folha de roseira
+    ctx.strokeStyle = 'rgba(136, 212, 130, 0.42)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(128, size);
+    ctx.lineTo(128, 8);
+    ctx.stroke();
+
+    ctx.lineWidth = 1.4;
+    for (let k = 1; k <= 7; k++) {
+      const y0 = size - k * 30;
+      ctx.beginPath();
+      ctx.moveTo(128, y0);
+      ctx.quadraticCurveTo(88, y0 - 12, 26, y0 - 32);
+      ctx.moveTo(128, y0);
+      ctx.quadraticCurveTo(168, y0 - 12, 230, y0 - 32);
+      ctx.stroke();
+    }
+
+    const map = new THREE.CanvasTexture(c);
+    if ('SRGBColorSpace' in THREE) {
+      map.colorSpace = THREE.SRGBColorSpace;
+    }
+    return map;
+  }
+
   initMaterials() {
     this.stemMat = new THREE.MeshStandardMaterial({
-      color: 0x237a32,
-      roughness: 0.55
+      color: 0x1e632b,
+      roughness: 0.62
     });
 
-    // Folhas verde-vibrante
+    const leafMap = this.createRoseLeafTextures();
     this.leafMat = new THREE.MeshPhysicalMaterial({
-      color: 0x2b8a39,
-      emissive: 0x0a2e10,
+      color: 0xffffff,
+      map: leafMap,
+      emissive: 0x09240d,
       emissiveIntensity: 0.14,
-      roughness: 0.34,
-      clearcoat: 0.38,
+      roughness: 0.36,
+      clearcoat: 0.34,
       clearcoatRoughness: 0.28,
       side: THREE.DoubleSide
     });
 
     this.leafBrightMat = new THREE.MeshPhysicalMaterial({
-      color: 0x45ad52,
-      emissive: 0x103b16,
-      emissiveIntensity: 0.14,
-      roughness: 0.32,
-      clearcoat: 0.42,
-      clearcoatRoughness: 0.25,
+      color: 0xdff7dc,
+      map: leafMap,
+      emissive: 0x0f3615,
+      emissiveIntensity: 0.16,
+      roughness: 0.34,
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.26,
       side: THREE.DoubleSide
     });
 
-    // Paleta das rosas: rosa-pétala luminoso, rosa-chiclete suave e centro rosa-intenso
-    this.roseMats = [
-      new THREE.MeshPhysicalMaterial({
-        color: 0xff9ec3,
-        emissive: 0x5c1833,
-        emissiveIntensity: 0.14,
-        roughness: 0.32,
-        clearcoat: 0.45,
-        clearcoatRoughness: 0.26,
-        sheen: 0.75,
-        sheenRoughness: 0.38,
-        sheenColor: new THREE.Color(0xffe6f0),
-        side: THREE.DoubleSide
-      }),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xff82b2,
-        emissive: 0x631634,
-        emissiveIntensity: 0.15,
-        roughness: 0.34,
-        clearcoat: 0.46,
-        clearcoatRoughness: 0.28,
-        sheen: 0.72,
-        sheenRoughness: 0.40,
-        sheenColor: new THREE.Color(0xffd6e7),
-        side: THREE.DoubleSide
-      }),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xf76399,
-        emissive: 0x5e102d,
-        emissiveIntensity: 0.16,
-        roughness: 0.35,
-        clearcoat: 0.45,
-        clearcoatRoughness: 0.28,
-        sheen: 0.68,
-        sheenRoughness: 0.42,
-        sheenColor: new THREE.Color(0xffbfd8),
-        side: THREE.DoubleSide
-      }),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xeb4782,
-        emissive: 0x570c27,
-        emissiveIntensity: 0.18,
-        roughness: 0.36,
-        clearcoat: 0.42,
-        clearcoatRoughness: 0.30,
-        sheen: 0.65,
-        sheenRoughness: 0.44,
-        sheenColor: new THREE.Color(0xffa6c9),
-        side: THREE.DoubleSide
-      })
+    // 4 camadas botânicas: bordas porcelana-blush até o coração aveludado carmim-framboesa
+    const layerSpecs = [
+      { base: '#b82557', mid: '#f38ab2', edge: '#ffe2ee', sheen: 0xfff3f8, em: 0x451025 },
+      { base: '#a11b49', mid: '#eb6c9d', edge: '#ffd2e4', sheen: 0xffe4f0, em: 0x4a0e25 },
+      { base: '#87123b', mid: '#d94880', edge: '#ffb8d4', sheen: 0xffcee2, em: 0x450b21 },
+      { base: '#690a2c', mid: '#be2a63', edge: '#f794ba', sheen: 0xffb3d1, em: 0x3b071b }
     ];
 
-    this.roseCoreMat = new THREE.MeshPhysicalMaterial({
-      color: 0xd9326f,
-      emissive: 0x4f0822,
-      emissiveIntensity: 0.20,
-      roughness: 0.34,
-      clearcoat: 0.45,
-      side: THREE.DoubleSide
+    this.roseMats = layerSpecs.map((sp) => {
+      const tex = this.createRosePetalTextures(sp.base, sp.mid, sp.edge);
+      return new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        map: tex.map,
+        bumpMap: tex.bumpMap,
+        bumpScale: 0.08,
+        vertexColors: true,
+        emissive: sp.em,
+        emissiveIntensity: 0.20,
+        roughness: 0.44,
+        metalness: 0.02,
+        clearcoat: 0.18,
+        clearcoatRoughness: 0.38,
+        sheen: 0.92,
+        sheenRoughness: 0.44,
+        sheenColor: new THREE.Color(sp.sheen),
+        side: THREE.DoubleSide
+      });
+    });
+
+    this.roseCoreMat = this.roseMats[3];
+
+    // Gotículas de orvalho cristalino sobre pétalas externas
+    this.dewMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      emissive: 0xffedf4,
+      emissiveIntensity: 0.35,
+      roughness: 0.06,
+      metalness: 0.08,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04
     });
 
     // Papel plissado creme/marfim do embrulho
     this.creamWrapMat = new THREE.MeshPhysicalMaterial({
       color: 0xfbf2e4,
       emissive: 0x4a3b28,
-      emissiveIntensity: 0.08,
-      roughness: 0.46,
-      clearcoat: 0.22,
+      emissiveIntensity: 0.10,
+      roughness: 0.48,
+      clearcoat: 0.18,
       side: THREE.DoubleSide
     });
 
     // Cetim rosa-pastel do laço do buquê
     this.pinkRibbonMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf8a1c2,
-      emissive: 0x591932,
-      emissiveIntensity: 0.12,
+      color: 0xf9a4c6,
+      emissive: 0x5c1a34,
+      emissiveIntensity: 0.16,
       roughness: 0.26,
-      metalness: 0.08,
-      clearcoat: 0.62,
+      metalness: 0.06,
+      clearcoat: 0.58,
       clearcoatRoughness: 0.22,
       sheen: 0.85,
       sheenRoughness: 0.32,
@@ -172,52 +256,74 @@ export class RoseBouquet {
       side: THREE.DoubleSide
     });
 
-    // Corações flutuantes (rosa e dourado)
+    // Corações flutuantes luminosos (rosa e ouro champanhe)
     this.floatPinkMat = new THREE.MeshPhysicalMaterial({
-      color: 0xff7eb3,
-      emissive: 0x70163b,
-      emissiveIntensity: 0.28,
-      roughness: 0.24,
-      clearcoat: 0.70
+      color: 0xff8ec0,
+      emissive: 0x7a1a42,
+      emissiveIntensity: 0.36,
+      roughness: 0.22,
+      clearcoat: 0.65
     });
 
     this.floatGoldMat = new THREE.MeshStandardMaterial({
-      color: 0xf7d560,
-      emissive: 0x6e4f08,
-      emissiveIntensity: 0.30,
+      color: 0xffe486,
+      emissive: 0x8f620c,
+      emissiveIntensity: 0.42,
       roughness: 0.22,
-      metalness: 0.82
+      metalness: 0.46
     });
 
-    // Luz dedicada para destacar o buquê rosa
-    this.bouquetKeyLight = new THREE.PointLight(0xffc2dc, 1.5, 130, 1.3);
-    this.bouquetKeyLight.position.set(0, 42, 46);
+    // Luz dedicada suave para esculpir o veludo das pétalas
+    this.bouquetKeyLight = new THREE.PointLight(0xffdae8, 1.85, 145, 1.25);
+    this.bouquetKeyLight.position.set(10, 46, 52);
     this.parentGroup.add(this.bouquetKeyLight);
   }
 
-  createSculptedPetalGeometry() {
+  /**
+   * Pétala anatômica de rosa de jardim (20x20):
+   * - Base estreita (unha), corpo arredondado obovado e sutil ondulação natural na margem;
+   * - Taça côncava + lábio superior recurvado para fora com ponta clássica de rosa híbrida;
+   * - Cores por vértice simulando oclusão interna (profundidade entre camadas).
+   */
+  createBotanicalPetalGeometry() {
     const vertices = [];
+    const uvs = [];
+    const colors = [];
     const indices = [];
-    const rows = 14;
-    const cols = 14;
+    const rows = 20;
+    const cols = 20;
 
     for (let r = 0; r <= rows; r++) {
       const t = r / rows;
-      const widthEnvelope = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.78)), 0.62) * (0.58 + 0.32 * t);
+      const baseClaw = 0.22 + 0.78 * Math.pow(t, 0.52);
+      const widthEnvelope = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.72)), 0.58) * baseClaw * 0.96;
 
       for (let c = 0; c <= cols; c++) {
-        const u = (c / cols) * 2 - 1;
+        const s = c / cols;
+        const u = s * 2 - 1;
         const absU = Math.abs(u);
 
-        const heartDip = t > 0.76 ? (t - 0.76) * 0.12 * (1 - absU * absU) : 0;
-        const y = t - heartDip;
+        // Leve ponta central clássica de rosa híbrida + ondulação orgânica na margem superior
+        const classicPoint = t > 0.72 ? Math.pow((t - 0.72) / 0.28, 1.4) * 0.08 * Math.exp(-absU * absU * 6.5) : 0;
+        const marginRuffle = t > 0.62 ? Math.sin(u * Math.PI * 2.5) * 0.028 * ((t - 0.62) / 0.38) : 0;
+        const y = t + classicPoint;
 
-        const bowlCup = 0.20 * (1 - u * u) * Math.sin(Math.PI * t);
-        const lipCurl = t > 0.66 ? -0.16 * Math.pow((t - 0.66) / 0.34, 1.7) * (0.4 + 0.6 * absU) : 0;
+        const bowlCup = 0.25 * (1 - u * u) * Math.sin(Math.PI * Math.pow(t, 0.85));
+        const lipCurl = t > 0.58
+          ? -0.26 * Math.pow((t - 0.58) / 0.42, 1.65) * (0.65 + 0.35 * Math.cos(absU * 1.4))
+          : 0;
 
         const x = u * widthEnvelope;
-        const z = bowlCup + lipCurl;
+        const z = bowlCup + lipCurl + marginRuffle;
         vertices.push(x, y, z);
+        uvs.push(s, t);
+
+        // Oclusão suave na base interna e brilho delicado nas bordas
+        const ao = 0.62 + 0.38 * Math.pow(t, 0.65) + 0.06 * absU;
+        const rr = Math.min(1.0, ao);
+        const gg = Math.min(1.0, ao * (0.94 + 0.06 * t));
+        const bb = Math.min(1.0, ao * (0.96 + 0.04 * t));
+        colors.push(rr, gg, bb);
       }
     }
 
@@ -231,26 +337,32 @@ export class RoseBouquet {
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     geo.setIndex(indices);
     geo.computeVertexNormals();
     return geo;
   }
 
-  createSculptedLeafGeometry() {
+  createBotanicalLeafGeometry() {
     const vertices = [];
+    const uvs = [];
     const indices = [];
-    const rows = 10;
-    const cols = 8;
+    const rows = 12;
+    const cols = 10;
 
     for (let r = 0; r <= rows; r++) {
       const t = r / rows;
-      const halfW = Math.sin(Math.PI * Math.pow(t, 0.74)) * 0.50;
+      const tooth = (r > 1 && r < rows) ? (r % 2 === 0 ? 1.06 : 0.94) : 1.0;
+      const halfW = Math.sin(Math.PI * Math.pow(t, 0.72)) * 0.52 * tooth;
       for (let c = 0; c <= cols; c++) {
-        const u = (c / cols) * 2 - 1;
+        const s = c / cols;
+        const u = s * 2 - 1;
         const x = u * halfW;
         const y = t;
-        const arch = -0.14 * t * t + 0.06 * Math.abs(u) * Math.sin(Math.PI * t);
+        const arch = -0.18 * t * t + 0.075 * Math.abs(u) * Math.sin(Math.PI * t);
         vertices.push(x, y, arch);
+        uvs.push(s, t);
       }
     }
 
@@ -264,8 +376,20 @@ export class RoseBouquet {
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     geo.setIndex(indices);
     geo.computeVertexNormals();
+    return geo;
+  }
+
+  createSepalGeometry() {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.quadraticCurveTo(0.24, 0.36, 0.08, 0.85);
+    shape.lineTo(0, 1.15);
+    shape.lineTo(-0.08, 0.85);
+    shape.quadraticCurveTo(-0.24, 0.36, 0, 0);
+    const geo = new THREE.ShapeGeometry(shape, 8);
     return geo;
   }
 
@@ -382,7 +506,7 @@ export class RoseBouquet {
       ctx.fillRect(18, 22, 476, 212);
     }
 
-    ctx.strokeStyle = '#d4af37';
+    ctx.strokeStyle = '#e5bd4b';
     ctx.lineWidth = 7;
     if (ctx.roundRect) {
       ctx.roundRect(18, 22, 476, 212, 22);
@@ -433,36 +557,46 @@ export class RoseBouquet {
     const head = new THREE.Group();
     head.position.y = height + 0.8;
 
-    const calyx = new THREE.Mesh(
-      new THREE.SphereGeometry(size * 0.35, 12, 10),
+    // Receptáculo cônico realista + 5 sépalas arqueadas sob a coroa da rosa
+    const receptacle = new THREE.Mesh(
+      new THREE.ConeGeometry(size * 0.30, size * 0.42, 12),
       this.leafMat
     );
-    calyx.scale.set(1.0, 0.68, 1.0);
-    calyx.position.y = -size * 0.08;
-    head.add(calyx);
+    receptacle.rotation.x = Math.PI;
+    receptacle.position.y = -size * 0.16;
+    head.add(receptacle);
+
+    for (let s = 0; s < 5; s++) {
+      const sa = (s / 5) * Math.PI * 2 + paletteOffset * 0.4;
+      const sepal = new THREE.Mesh(this.sepalGeo, this.leafMat);
+      sepal.scale.set(size * 0.44, size * 0.46, 1);
+      sepal.position.set(Math.cos(sa) * size * 0.16, -size * 0.04, Math.sin(sa) * size * 0.16);
+      sepal.rotation.set(1.36, -sa + Math.PI / 2, 0);
+      head.add(sepal);
+    }
 
     const goldenAngle = 2.399963229728653;
-    const totalPetals = 28;
+    const totalPetals = 34;
 
     for (let i = 0; i < totalPetals; i++) {
       const norm = i / (totalPetals - 1);
       const openness = 1 - norm;
-      const angle = i * goldenAngle + paletteOffset * 0.8;
+      const angle = i * goldenAngle + paletteOffset * 0.85;
 
       let matIndex;
-      if (openness > 0.68) matIndex = 0;
-      else if (openness > 0.42) matIndex = 1;
-      else if (openness > 0.18) matIndex = 2;
+      if (openness > 0.72) matIndex = 0;
+      else if (openness > 0.46) matIndex = 1;
+      else if (openness > 0.22) matIndex = 2;
       else matIndex = 3;
 
       const petal = new THREE.Mesh(this.petalGeo, this.roseMats[matIndex]);
 
-      const petalWidth = size * (0.40 + 0.60 * Math.pow(openness, 0.82));
-      const petalHeight = size * (0.52 + 0.52 * Math.pow(openness, 0.78));
-      const petalDepth = size * (0.30 + 0.34 * openness);
+      const petalWidth = size * (0.38 + 0.68 * Math.pow(openness, 0.78));
+      const petalHeight = size * (0.50 + 0.56 * Math.pow(openness, 0.76));
+      const petalDepth = size * (0.32 + 0.38 * openness);
 
-      const radialDist = size * (0.05 + 0.44 * Math.pow(openness, 1.1));
-      const yPos = size * (0.36 * norm - 0.05 * openness);
+      const radialDist = size * (0.04 + 0.45 * Math.pow(openness, 1.08));
+      const yPos = size * (0.40 * norm - 0.06 * openness);
 
       const openScale = new THREE.Vector3(petalWidth, petalHeight, petalDepth);
       const openPosition = new THREE.Vector3(
@@ -471,11 +605,12 @@ export class RoseBouquet {
         Math.sin(angle) * radialDist
       );
 
-      const flareAngle = -0.16 - Math.pow(openness, 0.9) * 0.92;
+      // Pétalas internas formam botão alto e espiralado; externas abrem e recurvam suavemente
+      const flareAngle = -0.10 - Math.pow(openness, 0.96) * 0.98;
       const openRotation = new THREE.Euler(
         flareAngle,
         -angle + Math.PI / 2,
-        Math.sin(i * 1.4) * 0.06
+        Math.sin(i * 1.45) * 0.055
       );
 
       petal.scale.set(petalWidth * 0.15, petalHeight * 0.22, petalDepth * 0.22);
@@ -484,39 +619,47 @@ export class RoseBouquet {
         yPos * 0.5,
         Math.sin(angle) * radialDist * 0.12
       );
-      petal.rotation.set(-0.08, openRotation.y, openRotation.z);
+      petal.rotation.set(-0.06, openRotation.y, openRotation.z);
       petal.castShadow = true;
       petal.receiveShadow = true;
       head.add(petal);
+
+      // Gotícula sutil de orvalho nas pétalas mais abertas
+      if (i < 3 && (paletteOffset + i) % 2 === 0) {
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), this.dewMat);
+        drop.position.set((i - 1) * 0.18, 0.72, 0.04);
+        drop.scale.set(1.0, 0.72, 1.15);
+        petal.add(drop);
+      }
 
       this.petalParts.push({
         mesh: petal,
         openScale,
         openPosition,
         openRotation,
-        delay: norm * 0.85 + (i % 4) * 0.03
+        delay: (1 - openness) * 0.75 + (i % 4) * 0.025
       });
     }
 
-    for (let c = 0; c < 4; c++) {
-      const ca = c * 1.57;
+    // Miolo espiralado fechado de botão de rosa híbrida
+    for (let c = 0; c < 6; c++) {
+      const ca = c * goldenAngle;
       const corePetal = new THREE.Mesh(this.petalGeo, this.roseCoreMat);
-      corePetal.scale.set(size * 0.26, size * 0.38, size * 0.24);
-      corePetal.position.set(Math.cos(ca) * size * 0.03, size * 0.34, Math.sin(ca) * size * 0.03);
-      corePetal.rotation.set(-0.05, -ca, 0.1);
+      corePetal.scale.set(size * 0.22, size * 0.36, size * 0.24);
+      corePetal.position.set(Math.cos(ca) * size * 0.026, size * 0.39, Math.sin(ca) * size * 0.026);
+      corePetal.rotation.set(-0.04, -ca + Math.PI / 2, 0.08);
       head.add(corePetal);
     }
 
     flower.add(head);
     this.group.add(flower);
 
-    // Guarda a âncora 3D da coroa desta rosa para a aura paramétrica de partículas
     const localHeadPos = new THREE.Vector3(0, height + 2.4, 0);
     localHeadPos.applyEuler(new THREE.Euler(tiltX, 0, tiltZ));
     localHeadPos.add(new THREE.Vector3(x, 6, z));
     this.roseAnchors.push({
       center: localHeadPos,
-      radius: size * 0.72,
+      radius: size * 0.74,
       tiltX,
       tiltZ
     });
@@ -557,7 +700,7 @@ export class RoseBouquet {
       this.makeSculptedPinkRose(r.x, r.z, r.h, r.s, r.p, r.tx, r.tz);
     });
 
-    const leafCount = 24;
+    const leafCount = 26;
     for (let i = 0; i < leafCount; i++) {
       const angle = (i / leafCount) * Math.PI * 2;
       const isUpperRing = i % 2 === 0;
@@ -568,7 +711,7 @@ export class RoseBouquet {
         this.leafGeo,
         i % 3 === 0 ? this.leafBrightMat : this.leafMat
       );
-      leaf.scale.set(8.2, 15.0, 8.2);
+      leaf.scale.set(8.4, 15.2, 8.4);
       leaf.position.set(
         Math.cos(angle) * radius,
         yPos,
@@ -636,20 +779,14 @@ export class RoseBouquet {
     this.group.add(this.sparks);
   }
 
-  /**
-   * Efeito 1 extraído do bloom.py:
-   * Hélice luminosa verde-esmeralda (green swirl) que sobe girando ao redor do buquê
-   * com brilho difuso aditivo e cabeça luminosa.
-   */
   buildGreenSwirlHelix() {
     this.helixCount = 260;
     const positions = new Float32Array(this.helixCount * 3);
     const colors = new Float32Array(this.helixCount * 3);
 
     for (let i = 0; i < this.helixCount; i++) {
-      const frac = i / (this.helixCount - 1); // 0 = cauda inferior, 1 = ponta superior
+      const frac = i / (this.helixCount - 1);
       const intensity = Math.pow(frac, 1.35);
-      // Verde-esmeralda luminoso com ponta verde-clara brilhante
       colors[i * 3] = 0.12 + 0.55 * intensity;
       colors[i * 3 + 1] = 0.45 + 0.55 * intensity;
       colors[i * 3 + 2] = 0.22 + 0.42 * intensity;
@@ -672,7 +809,6 @@ export class RoseBouquet {
     this.helixPoints = new THREE.Points(geo, this.helixMat);
     this.group.add(this.helixPoints);
 
-    // Esfera de luz na ponta da hélice verde (como o foco brilhante do green swirl no vídeo)
     this.helixHeadSprite = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: this.glowSpriteTex,
@@ -687,14 +823,6 @@ export class RoseBouquet {
     this.group.add(this.helixHeadSprite);
   }
 
-  /**
-   * Efeito 2 extraído do bloom.py:
-   * Aura de partículas calculada com a equação paramétrica da rosa em espiral:
-   *   th in [0, 20*pi], r = sqrt(u), phi = (pi/2)*exp(-th/(8*pi)),
-   *   X = 1 - 0.5*(1.25*(1 - ((3.6*th) % (2*pi))/pi)^2 - 0.25)^2
-   * As partículas partem dispersas e convergem suavemente (ease(t / 2.4))
-   * sobre as pétalas das rosas do buquê.
-   */
   buildParametricRoseAura() {
     this.auraCount = 840;
     const positions = new Float32Array(this.auraCount * 3);
@@ -710,7 +838,6 @@ export class RoseBouquet {
     for (let i = 0; i < this.auraCount; i++) {
       const anchor = this.roseAnchors[i % anchorCount];
 
-      // Equação paramétrica do bloom.py
       const th = Math.random() * 20 * Math.PI;
       const r = Math.sqrt(Math.random());
       const phi = (Math.PI / 2) * Math.exp(-th / (8 * Math.PI));
@@ -731,7 +858,6 @@ export class RoseBouquet {
       this.auraTarget[i * 3 + 1] = localPt.y;
       this.auraTarget[i * 3 + 2] = localPt.z;
 
-      // Posição inicial dispersa em nuvem acima e ao redor da caixa
       const dispAngle = Math.random() * twoPi;
       const dispRad = 18 + Math.random() * 34;
       this.auraStart[i * 3] = Math.cos(dispAngle) * dispRad;
@@ -744,7 +870,6 @@ export class RoseBouquet {
 
       this.auraPhases[i] = Math.random() * twoPi;
 
-      // Degradê luminoso entre rosa-pétala, carmim-suave e brilho dourado nas bordas
       const isGoldSpark = i % 9 === 0;
       if (isGoldSpark) {
         colors[i * 3] = 1.0;
@@ -753,8 +878,8 @@ export class RoseBouquet {
       } else {
         const edgeGlow = Math.min(1, r * 1.15);
         colors[i * 3] = 1.0;
-        colors[i * 3 + 1] = 0.42 + 0.42 * edgeGlow;
-        colors[i * 3 + 2] = 0.66 + 0.28 * edgeGlow;
+        colors[i * 3 + 1] = 0.48 + 0.38 * edgeGlow;
+        colors[i * 3 + 2] = 0.70 + 0.25 * edgeGlow;
       }
     }
 
@@ -764,7 +889,7 @@ export class RoseBouquet {
 
     this.auraMat = new THREE.PointsMaterial({
       map: this.glowSpriteTex,
-      size: 2.5,
+      size: 2.4,
       vertexColors: true,
       transparent: true,
       opacity: 0,
@@ -776,17 +901,23 @@ export class RoseBouquet {
     this.group.add(this.auraPoints);
   }
 
-  update(t, dt, isGiftOpen) {
-    const target = isGiftOpen ? 1 : 0;
-    this.progress += (target - this.progress) * Math.min(1, dt * 2.1);
+  update(t, dt, isGiftOpen, boxPulse = 0.6) {
+    if (isGiftOpen) {
+      this.bloomElapsed += dt;
+    } else {
+      this.bloomElapsed = 0;
+    }
+
+    // Aguarda o primeiro pulso luminoso da caixa antes de erguer o buquê com elegância
+    const readyToRise = isGiftOpen && this.bloomElapsed > 0.35;
+    const target = readyToRise ? 1 : 0;
+    this.progress += (target - this.progress) * Math.min(1, dt * 1.85);
 
     this.group.visible = this.progress > 0.02;
     if (!this.group.visible) {
-      this.bloomElapsed = 0;
       return;
     }
 
-    // Elevação suave de dentro da caixa até exibir o laço rosa e a cúpula de rosas
     this.group.position.y = -20 + this.progress * 31.5;
     const popScale = 0.45 + 0.50 * this.progress;
     this.group.scale.set(popScale, popScale, popScale);
@@ -794,17 +925,12 @@ export class RoseBouquet {
     this.group.rotation.y = Math.sin(t * 0.65) * 0.05 * this.progress;
 
     if (this.bouquetKeyLight) {
-      this.bouquetKeyLight.intensity = (1.55 + Math.sin(t * 2.3) * 0.25) * this.progress;
+      this.bouquetKeyLight.intensity = (1.65 + boxPulse * 0.85) * this.progress;
     }
 
-    if (isGiftOpen) {
-      this.bloomElapsed += dt;
-    }
-
-    // Desabrochar das pétalas das 14 rosas
     for (let i = 0; i < this.petalParts.length; i++) {
       const { mesh, openScale, openPosition, openRotation, delay } = this.petalParts[i];
-      const raw = THREE.MathUtils.clamp((this.bloomElapsed - delay) / 1.25, 0, 1);
+      const raw = THREE.MathUtils.clamp((this.bloomElapsed - 0.35 - delay) / 1.35, 0, 1);
       const eased = raw * raw * (3 - 2 * raw);
       const open = eased * this.progress;
       const spread = 0.14 + open * 0.86;
@@ -820,13 +946,12 @@ export class RoseBouquet {
         openPosition.z * spread
       );
       mesh.rotation.set(
-        THREE.MathUtils.lerp(-0.08, openRotation.x, open),
+        THREE.MathUtils.lerp(-0.06, openRotation.x, open),
         openRotation.y,
         openRotation.z
       );
     }
 
-    // Respiração orgânica das rosas
     for (let i = 0; i < this.flowerParts.length; i++) {
       const { flower, head, baseTiltX, baseTiltZ, phase } = this.flowerParts[i];
       flower.rotation.z = baseTiltZ + Math.sin(t * 1.5 + phase) * 0.04 * this.progress;
@@ -834,7 +959,6 @@ export class RoseBouquet {
       head.rotation.z = Math.sin(t * 1.9 + phase) * 0.055 * this.progress;
     }
 
-    // Corações 3D rosas e dourados subindo ao redor do buquê
     for (let i = 0; i < this.floatingHearts.length; i++) {
       const fh = this.floatingHearts[i];
       if (this.progress > 0.35) {
@@ -860,7 +984,6 @@ export class RoseBouquet {
       }
     }
 
-    // Partículas douradas brilhantes
     if (this.sparks) {
       this.sparkMat.opacity = Math.min(0.95, this.progress * 0.95) * (0.75 + Math.sin(t * 2.6) * 0.25);
       const posAttr = this.sparks.geometry.attributes.position;
@@ -879,15 +1002,13 @@ export class RoseBouquet {
       posAttr.needsUpdate = true;
     }
 
-    // Atualização da Hélice Luminosa Verde (bloom.helix(t))
     if (this.helixPoints) {
       this.helixMat.opacity = Math.min(0.92, this.progress * 0.92);
       const hAttr = this.helixPoints.geometry.attributes.position;
       const turns = 2.6;
       for (let i = 0; i < this.helixCount; i++) {
-        const frac = i / (this.helixCount - 1); // 0 -> base, 1 -> topo
+        const frac = i / (this.helixCount - 1);
         const y = 4 + frac * 48;
-        // Raio acompanha o contorno cônico do embrulho e alarga suavemente na cúpula
         const radius = 14.5 + Math.sin(frac * Math.PI * 0.82) * 14.5;
         const angle = frac * Math.PI * 2 * turns - t * 2.4;
         const hx = Math.cos(angle) * radius;
@@ -902,12 +1023,10 @@ export class RoseBouquet {
       hAttr.needsUpdate = true;
     }
 
-    // Atualização da Aura Paramétrica das Rosas (bloom.assemble(ease(t / 2.4)))
     if (this.auraPoints) {
-      const rawAssemble = THREE.MathUtils.clamp(this.bloomElapsed / 2.4, 0, 1);
-      // Cubic ease-out suave igual ao assemble(ease(t / 2.4))
+      const rawAssemble = THREE.MathUtils.clamp((this.bloomElapsed - 0.25) / 2.4, 0, 1);
       const assembleEase = (1 - Math.pow(1 - rawAssemble, 3)) * this.progress;
-      this.auraMat.opacity = Math.min(0.88, this.progress * 0.88) * (0.78 + Math.sin(t * 2.4) * 0.22);
+      this.auraMat.opacity = Math.min(0.84, this.progress * 0.84) * (0.76 + Math.sin(t * 2.4) * 0.24);
 
       const aAttr = this.auraPoints.geometry.attributes.position;
       for (let i = 0; i < this.auraCount; i++) {

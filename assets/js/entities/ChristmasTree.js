@@ -269,11 +269,11 @@ export class ChristmasTree {
         roughness: 0.25
       }),
       starMat: new THREE.MeshStandardMaterial({
-        color: 0xffe46b,
-        emissive: 0xffb703,
-        emissiveIntensity: 0.65,
-        roughness: 0.2,
-        metalness: 0.85
+        color: 0xfff0a6,
+        emissive: 0xffcb42,
+        emissiveIntensity: 0.95,
+        roughness: 0.18,
+        metalness: 0.44
       })
     };
   }
@@ -582,26 +582,82 @@ export class ChristmasTree {
       });
     }
 
-    // 6. Estrela dourada chanfrada de 5 pontas no ápice da árvore
+    // 6. Estrela dourada chanfrada de 5 pontas no ápice da árvore com brilho vivo
+    this.starBaseScale = 3.5 * s;
     this.star = new THREE.Mesh(shared.starGeo, shared.starMat);
-    this.star.scale.setScalar(3.4 * s);
+    this.star.scale.setScalar(this.starBaseScale);
     this.star.position.y = 93.5 * s;
     this.group.add(this.star);
 
-    // Halo luminoso suave ao redor da estrela do topo
-    const starHalo = new THREE.Sprite(
+    // Halo luminoso pulsante ao redor da estrelinha do topo
+    this.starHalo = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: shared.lightGlowTex,
-        color: 0xffe680,
+        color: 0xffeb99,
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.92,
         blending: THREE.AdditiveBlending,
         depthWrite: false
       })
     );
-    starHalo.scale.set(13 * s, 13 * s, 1);
-    starHalo.position.y = 93.5 * s;
-    this.group.add(starHalo);
+    this.starHaloBaseSize = 18 * s;
+    this.starHalo.scale.set(this.starHaloBaseSize, this.starHaloBaseSize, 1);
+    this.starHalo.position.y = 93.5 * s;
+    this.group.add(this.starHalo);
+
+    // Cintilação estelar em GLSL (raios finos girando e pulsando como estrela viva)
+    this.starFlareUniforms = {
+      uTime: { value: 0 },
+      uPhase: { value: this.phase },
+      uSize: { value: 26 * s }
+    };
+    const starFlareMat = new THREE.ShaderMaterial({
+      uniforms: this.starFlareUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        uniform float uSize;
+        void main() {
+          vUv = uv;
+          vec4 mvCenter = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          mvCenter.xy += position.xy * uSize;
+          gl_Position = projectionMatrix * mvCenter;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform float uPhase;
+        void main() {
+          vec2 p = vUv - 0.5;
+          float r = length(p);
+          float edge = 1.0 - smoothstep(0.28, 0.48, r);
+          if (edge <= 0.0) discard;
+
+          float a = uTime * 0.55 + uPhase;
+          float ca = cos(a);
+          float sa = sin(a);
+          vec2 q = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
+
+          float crossMain = exp(-abs(q.y) * 95.0) * exp(-abs(q.x) * 7.2)
+                          + exp(-abs(q.x) * 95.0) * exp(-abs(q.y) * 7.2);
+          float diag = exp(-abs(p.y) * 120.0) * exp(-abs(p.x) * 11.5)
+                     + exp(-abs(p.x) * 120.0) * exp(-abs(p.y) * 11.5);
+          float core = exp(-r * r * 140.0) * 1.35;
+
+          float twinkle = 0.68 + 0.45 * pow(max(0.0, sin(uTime * 4.2 + uPhase * 2.1)), 2.0);
+          float alpha = clamp((core + crossMain * 0.9 + diag * 0.55) * edge * twinkle, 0.0, 1.0);
+          vec3 col = mix(vec3(1.0, 0.84, 0.38), vec3(1.0, 0.99, 0.92), smoothstep(0.3, 1.2, core + crossMain));
+          gl_FragColor = vec4(col * alpha * 1.35, alpha);
+        }
+      `
+    });
+    this.starFlare = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), starFlareMat);
+    this.starFlare.position.y = 93.5 * s;
+    this.starFlare.frustumCulled = false;
+    this.group.add(this.starFlare);
   }
 
   update(t) {
@@ -610,7 +666,17 @@ export class ChristmasTree {
     this.group.rotation.x = Math.cos(t * 0.55 + this.phase) * 0.008;
 
     if (this.star) {
-      this.star.rotation.y = t * 1.1;
+      const shimmer = 1.0 + 0.11 * Math.sin(t * 3.8 + this.phase);
+      this.star.rotation.y = t * 1.25;
+      this.star.scale.setScalar(this.starBaseScale * shimmer);
+    }
+    if (this.starHalo) {
+      const hPulse = 0.85 + 0.34 * Math.sin(t * 4.4 + this.phase * 1.5);
+      this.starHalo.scale.set(this.starHaloBaseSize * hPulse, this.starHaloBaseSize * hPulse, 1);
+      this.starHalo.material.opacity = 0.62 + 0.36 * Math.abs(Math.sin(t * 3.4 + this.phase));
+    }
+    if (this.starFlareUniforms) {
+      this.starFlareUniforms.uTime.value = t;
     }
 
     // Cintilar orgânico das micro-luzes de Natal
